@@ -1,153 +1,113 @@
-#include <iostream>
-#include <fstream>
-#include <vector>
-#include <string>
-#include <algorithm>
-#include <sstream>
-#include "inventory.h"
+#include<bits/stdc++.h>
+using namespace std;
 
-struct Item
-{
+struct Item {
     int id;
-    std::string name;
+    string name;
     double price;
     int quantity;
 };
 
-class Inventory
-{
-private:
-    std::vector<Item> items;
+class Inventory {
+    private:
+    vector<Item> items;
 
-public:
-    void addItem(int id, std::string name, double price, int quantity)
-    {
-        Item newItem = {id, name, price, quantity};
+    public:
+    void addItem(int id,string name,double price,int quantity) {
+        Item newItem = {id , name , price , quantity};
         items.push_back(newItem);
-        std::sort(items.begin(), items.end(), [](const Item &a, const Item &b)
-                  { return a.id < b.id; });
-    }
+        sort(items.begin(),items.end(), [] ( const Item &a,const Item &b) {
+            return a.id < b.id;
+        });
+    
+    }    
 
-    void printItems()
-    {
-        for (const auto &item : items)
-        {
-            std::cout << "Id: " << item.id << " Name: " << item.name << " Price: " << item.price << " Quantity: " << item.quantity << std::endl;
-        }
-    }
-
-    Item *findItem(int id)
-    {
-        int n = items.size();
-        int low = 0;
-        int high = n - 1;
-
-        while (low <= high)
-        {
-            int mid = low + (high - low) / 2;
-
-            if (items[mid].id == id)
-                return &items[mid];
-
-            else if (items[mid].id < id)
-                low = mid + 1;
-
-            else
-                high = mid - 1;
-        }
-        return nullptr;
-    }
-
-    bool updateItem(int id, std::string name, double price, int quantity)
-    {
-        Item *item = findItem(id);
-        if (!item)
-            return false;
-        item->name = name;
-        item->price = price;
-        item->quantity = quantity;
-        return true;
-    }
-
-    bool removeItem(int id)
-    {
-        Item *item = findItem(id);
-        if (!item)
-            return false;
-        size_t index = item - &items[0];
-        items.erase(items.begin() + index);
-        return true;
-    }
-
-    bool saveToFile(const std::string &inventory)
-    {
-        std::ofstream file(inventory);
-        if (!file.is_open())
-            return false;
-
-        file << "[\n";
-        for (size_t i = 0; i < items.size(); ++i)
-        {
-            file << "  {\"id\": " << items[i].id
-                 << ", \"name\": \"" << items[i].name << "\""
-                 << ", \"price\": " << items[i].price
-                 << ", \"quantity\": " << items[i].quantity << "}";
-            if (i < items.size() - 1)
-                file << ",";
-            file << "\n";
-        }
-        file << "]";
-        file.close();
-        return true;
-    }
-
-    bool loadFromFile(const std::string &inventory)
-    {
-        std::ifstream file(inventory);
-        if (!file.is_open())
-            return false;
-        items.clear();
-
-        std::string line;
-        while (std::getline(file, line))
-        {
-            if (line == "[" || line == "]" || line == ",")
-                continue;
-            line.erase(std::remove(line.begin(), line.end(), '{'), line.end());
-            line.erase(std::remove(line.begin(), line.end(), '}'), line.end());
-            line.erase(std::remove(line.begin(), line.end(), '"'), line.end());
-
-            int id = 0;
-            std::string name;
-            double price = 0.0;
-            int quantity = 0;
-
-            std::stringstream ss(line);
-            std::string pair;
-
-            while (std::getline(ss, pair, ','))
-            {
-                std::string key = pair.substr(0, pair.find(':'));
-                std::string value = pair.substr(pair.find(':') + 1);
-
-                value.erase(0, value.find_first_not_of(" \t"));
-                key.erase(0, key.find_first_not_of(" \t"));
-
-                if (key == "id")
-                    id = std::stoi(value);
-                else if (key == "name")
-                    name = value;
-                else if (key == "price")
-                    price = std::stod(value);
-                else if (key == "quantity")
-                    quantity = std::stoi(value);
+        void printItem() {
+            if(items.empty()) {
+                cout<<"No product in Inventory"<<"\n";
+                return;
             }
 
-            addItem(id, name, price, quantity);
+            for(const auto &item : items) {
+                cout<<"ID: "<<item.id<<" | Name: "<<item.name<<" | Price: "<<item.price<<" | Quantity: "<<item.quantity<<"\n";
+            }
         }
-        file.close();
-        return true;
-    }
+
+        Item* findItem(int id) {
+            int low = 0;
+            int high = items.size() - 1;
+
+            while(low <= high) {
+                int mid = low + (high - low)/2;
+
+                if(items[mid].id == id) return &items[mid];
+
+                else if(items[mid].id <  id) low = mid + 1;
+
+                else high = mid - 1;
+            }
+            return nullptr;
+        }
+
+        bool updateItem(int id, string name, double price, int quantity) {
+            Item* item = findItem(id);
+
+            if(!item) return false;
+
+            item->name = name;
+            item->price = price;
+            item->quantity = quantity;
+            return true;
+        }
+
+        bool removeItem(int id) {
+            Item* item = findItem(id);
+            if(!item) return false;
+
+            size_t index = item - &items[0];
+            items.erase(items.begin() + index);
+            return true;
+        }
+
+        bool saveToFile(const string &filename) {
+            ofstream file(filename);
+
+            if(!file) {
+                cout<<"Error in opening file"<<"\n";
+                return false;
+            }
+
+            if(items.empty()) {
+                cout <<"No items to save"<<"\n";
+                file <<" {\"inventory\": []}"<<"\n";
+                file.close();
+                return true;
+            }
+
+            file << "{"<<"\n";
+            file << "  \"inventory\": [\n";
+            for(size_t i=0 ; i < items.size() ; i++) {
+                const auto &item = items[i];
+                file << "    {\n";
+                file << "      \"id\": " << item.id << ",\n";
+                file << "      \"name\": \"" << item.name << "\",\n";
+                file << "      \"price\": " << item.price << ",\n";
+                file << "      \"quantity\": " << item.quantity << "\n";
+                file << "    }";
+                if (i != items.size() - 1) {
+                    file << ",";
+                    file << "\n";
+                }
+            }
+
+            file << "  ]\n";
+            file << "}\n";
+
+            file.close();
+            cout << "Products saved succesfully to" << filename <<"\n";
+            return true;
+        }
+    
 };
 
 int main()
@@ -177,134 +137,115 @@ int main()
             double price;
             std::string name;
 
-            std::cout << "Enter Item id: ";
+            std::cout << "Enter Item ID: ";
             std::cin >> id;
+            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 
-            std::cin.ignore();
-            std::cout << "Enter Item name: ";
-            std::cin >> name;
+            std::cout << "Enter Item Name: ";
+            std::getline(std::cin, name);
 
-            std::cin.ignore();
-            std::cout << "Enter Item quantity: ";
+            std::cout << "Enter Quantity: ";
             std::cin >> quantity;
 
-            std::cin.ignore();
-            std::cout << "Enter Item price: ";
+            std::cout << "Enter Price: ";
             std::cin >> price;
 
             inventory.addItem(id, name, price, quantity);
-
-            std::cout<<"Item Added\n";
+            std::cout << "Item Added Successfully!\n";
             break;
         }
 
         case 2:
         {
-            int id,quantity;
+            int id, quantity;
             double price;
             std::string name;
 
-            std::cout<<"Enter Item id: ";
-            std::cin>>id;
+            std::cout << "Enter Item ID to update: ";
+            std::cin >> id;
+            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 
-            Item* item = inventory.findItem(id);
-            if(!item) {
-                std::cout<<"The item"<<id<<"not found\n";
+            Item *item = inventory.findItem(id);
+            if (!item)
+            {
+                std::cout << "Item not found.\n";
                 break;
             }
 
-            std::cin.ignore();
-            std::cout<<"The new name: ";
-            std::getline(std::cin,name);
+            std::cout << "Enter new Name (leave blank to keep same): ";
+            std::getline(std::cin, name);
+            if (name.empty())
+                name = item->name;
 
-            std::cout<<"Enter new quantity: ";
-            std::cin>>quantity;
+            std::cout << "Enter new Quantity (-1 to keep same): ";
+            std::cin >> quantity;
+            if (quantity == -1)
+                quantity = item->quantity;
 
-            std::cout<<"Enter new price";
-            std::cin>>price;
+            std::cout << "Enter new Price (-1 to keep same): ";
+            std::cin >> price;
+            if (price == -1)
+                price = item->price;
 
-            inventory.updateItem(id,name,price,quantity);
-
-            std::cout<<"Item Updated\n";
+            inventory.updateItem(id, name, price, quantity);
+            std::cout << "Item Updated Successfully!\n";
             break;
         }
 
         case 3:
         {
             int id;
-            std::cout<<"The item id to remove: ";
-            std::cin>>id;
+            std::cout << "Enter Item ID to remove: ";
+            std::cin >> id;
 
             bool removed = inventory.removeItem(id);
-            if(removed) {
-                std::cout<<"The item id"<<id<<"removed\n";
-            }
-            else{
-                std::cout<<"The item id"<<id<<"not found\n";
-            }
+            if (removed)
+                std::cout << "Item Removed Successfully!\n";
+            else
+                std::cout << "Item not found.\n";
             break;
         }
 
         case 4:
         {
             int id;
-            std::cout<<"The item id to Add: ";
-            std::cin>>id;
+            std::cout << "Enter Item ID to find: ";
+            std::cin >> id;
 
-            Item* item = inventory.findItem(id);
-            if(item) {
-                std::cout<<"The item id"<<id<<"found\n";
-                std::cout<<"ID: "<<item->id<<", Name: "<<item->name<<", Price: "<<item->price<<", Quantity: "<<item->quantity<<"\n";
+            Item *item = inventory.findItem(id);
+            if (item)
+            {
+                std::cout << "Item Found: ";
+                std::cout << "ID: " << item->id << ", Name: " << item->name
+                          << ", Price: " << item->price << ", Quantity: " << item->quantity << "\n";
             }
-            else {
-                std::cout<<"The item id"<<id<<"not found\n";
-            }
+            else
+                std::cout << "Item not found.\n";
             break;
         }
 
         case 5:
         {
-            std::cout<<"Inventory Items\n";
-            inventory.printItems();
+            inventory.printItem();
             break;
         }
 
         case 6:
         {
             std::string filename;
-            std::cin.ignore();
-            std::cout<<"Enter filename: ";
-            std::getline(std::cin,filename);
+            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+            std::cout << "Enter filename to save: ";
+            std::getline(std::cin, filename);
 
             bool saved = inventory.saveToFile(filename);
-            if(saved) {
-                std::cout<<"Saved to"<<filename<<"\n";
-            }
-            else{
-                std::cout<<"Error Saving to"<<filename<<"\n";
-            }
+            std::cout << (saved ? "Inventory saved successfully.\n" : "Error saving inventory.\n");
             break;
         }
 
-        case 7:
-        {
-            std::string filename;
-            std::cin.ignore();
-            std::cout<<"Enter filename: ";
-            std::getline(std::cin,filename);
+        }
 
-            bool load = inventory.loadFromFile(filename);
-            if(load) {
-                std::cout<<"Loaded from"<<filename<<"\n";
-            }
-            else{
-                std::cout<<"Error Loading to"<<filename<<"\n";
-            }
-            break;
-        }
-        }
-        
     } while (choice != 0);
 
+    std::cout << "Exiting program.\n";
     return 0;
 }
