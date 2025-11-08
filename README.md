@@ -8,5 +8,5 @@ Inventory Manager allows users to add, find, update, remove, and list products, 
 
 ## Features
 - Add, find, update, remove and print products.
-- Save and load data from external files.
+- Save data to external files.
 - Optimized product lookup using Binary Search Algorithm.
