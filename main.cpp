@@ -124,7 +124,6 @@ int main()
         std::cout << "4. Find Item\n";
         std::cout << "5. Print All Items\n";
         std::cout << "6. Save Inventory to File\n";
-        std::cout << "7. Load Inventory from File\n";
         std::cout << "0. Exit\n";
         std::cout << "Enter your choice: ";
         std::cin >> choice;
